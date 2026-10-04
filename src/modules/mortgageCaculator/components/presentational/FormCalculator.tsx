@@ -6,18 +6,17 @@ import { IconPercentage } from "../../../../assets/icons/IconPercentage"
 import { Button } from "../../../../globals/components/Button"
 import { InputRadio } from "../../../../globals/components/InpuRadio"
 import { Input } from "../../../../globals/components/Input"
+import type { MortgageFormData } from "../../domain/mortgageCalculator.types"
 
 type FormProps = {
-  data: {
-    amount: number;
-    term: number;
-    rate: number;
-    type: string;
-  };
-  onChange?: (name: string, value: string | number) => void;
+  data: MortgageFormData;
+  onChange: (
+    name: keyof MortgageFormData,
+    value: string | number
+  ) => void;
   onSubmit: () => void;
-  onReset?: () => void;
-}
+  onReset: () => void;
+};
 
 export const FormCalculator = ({ data, onChange, onSubmit, onReset }: FormProps) => {
 
@@ -26,21 +25,25 @@ export const FormCalculator = ({ data, onChange, onSubmit, onReset }: FormProps)
     onSubmit();
   }
 
+  const displayValue = (value:number) => {
+    return value === 0 ? "" : value;
+  }
+
   return (
     <form className="flex flex-col gap-4 flex-1 text-blue-900 px-6 py-12 md:p-8 md:basis-3/5" onSubmit={handleSubmit}>
       <header className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
         <h1 className="font-bold text-xl">Mortgage Calculator</h1>
         <Button id="btn-reset" type="reset" label="Clear All" className="text-sm underline text-blue-700 hover:text-blue-900 transition-colors" onClick={onReset} />
       </header>
-      <Input type="number" label="Mortgage Amount" value={data.amount} onChange={(e) => onChange?.("amount", Number(e.target.value))}>
+      <Input type="number" label="Mortgage Amount" placeholder="e.g. 300000" value={displayValue(data.amount)} onChange={(e) => onChange?.("amount", Number(e.target.value))}>
         <IconMoney className="size-5 font-bold text-blue-900" />
       </Input>
       <section className="formData flex flex-col gap-4">
         <div className="flex flex-col gap-4 md:flex-row md:gap-6">
-          <Input type="number" label="Mortgage Term" classInput="md:flex-1" positionIcon="right" value={data.term} onChange={(e) => onChange?.("term", Number(e.target.value))}>
+          <Input type="number" label="Mortgage Term" placeholder="e.g. 25" classInput="md:flex-1" positionIcon="right" value={displayValue(data.term)} onChange={(e) => onChange?.("term", Number(e.target.value))}>
             <IconCalendar className="size-5 font-bold text-blue-900" />
           </Input>
-          <Input type="number" label="Interest Rate" classInput="md:flex-1" positionIcon="right" value={data.rate} onChange={(e) => onChange?.("rate", Number(e.target.value))}>
+          <Input type="number" label="Interest Rate" placeholder="e.g. 5.25" classInput="md:flex-1" positionIcon="right" value={displayValue(data.rate)} onChange={(e) => onChange?.("rate", Number(e.target.value))}>
             <IconPercentage className="size-5 font-bold text-blue-900" />
           </Input>
         </div>

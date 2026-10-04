@@ -7,7 +7,7 @@ type InputProps = {
   classLabel?: string;
   classInput?: string;
   placeholder?: string;
-  value?: number;
+  value?: number | string;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   showIcon?: boolean;
   positionIcon?: 'left' | 'right';

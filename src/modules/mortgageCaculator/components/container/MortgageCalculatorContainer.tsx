@@ -2,52 +2,43 @@ import { useState } from "react";
 import { FormCalculator } from "../presentational/FormCalculator"
 import { IntructionsCalculator } from "../presentational/InstructionsCalculator"
 import { ResultCalculator } from "../presentational/ResultCaculator";
+import type { MortgageFormData } from "../../domain/mortgageCalculator.types";
+import { calculateMortgage } from "../../domain/mortgageCalculator";
 
+const INITIAL_FORM_DATA: MortgageFormData = {
+  amount: 0,
+  term: 0,
+  rate: 0,
+  type: "1",
+};
 
 export const MortgageCalculatorContainer = () => {
-  const [formData, setFormData] = useState({
-    amount: 0,
-    term: 0,
-    rate: 0,
-    type: "1"
-  });
+  const [formData, setFormData] = useState<MortgageFormData>(INITIAL_FORM_DATA);
 
   const [result, setResult] = useState<number | null>(null);
 
-  const handleChange = (name: string, value: string | number) => {
+  const handleChange = (
+    name: keyof MortgageFormData,
+    value: string | number
+  ) => {
     setFormData((prev) => ({
       ...prev,
-      [name]: value
-    }))
-  }
+      [name]: value,
+    }));
+  };
 
   const handleSubmit = () => {
-    const { amount, term, rate, type } = formData;
-    if (!amount || !term || !rate) return;
+    const mortgageResult = calculateMortgage(formData);
 
-    const monthlyRate = rate / 100 / 12;
-    const totalPayments = term * 12;
-
-    let monthlyPayment = 0;
-
-    if (type === "1") {
-      monthlyPayment =
-        (amount * monthlyRate) /
-        (1 - Math.pow(1 + monthlyRate, -totalPayments));
-    } else {
-      monthlyPayment = amount * monthlyRate;
+    if (!mortgageResult) {
+      return;
     }
 
-    setResult(monthlyPayment);
+    setResult(mortgageResult.monthlyPayment);
   };
 
   const handleReset = () => {
-    setFormData({
-      amount: 0,
-      term: 0,
-      rate: 0,
-      type: "1",
-    });
+    setFormData(INITIAL_FORM_DATA);
     setResult(null);
   };
 
